@@ -44,8 +44,20 @@ try {
  const pages=context.pages().length;
  await notify({url:'/#/goal/9/letter/6',rootId:'9',goalIds:['9']});
  await list.waitForURL(/#\/goal\/9\/letter\/6$/);assert.equal(context.pages().length,pages,'no new tab');
+ // The worker sees a tab at the address its page was loaded at, so it asks each
+ // tab where it is now: a tab loaded on Root 4 and moved to Root 1 is used, and a
+ // tab loaded on Root 1 and moved to Root 4 keeps its page.
+ const fresh=await browser.newContext();
+ const openFresh=async hash=>{const page=await fresh.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(url+hash);await page.locator('.conversation-form').waitFor();return page;};
+ const movedIn=await openFresh('/#/goal/4');
+ const freshWorker=fresh.waitForEvent('serviceworker');await movedIn.evaluate(()=>navigator.serviceWorker.register('/extensions/web-notifications/sw.js',{scope:'/'}));const worker2=await freshWorker;
+ await movedIn.evaluate(()=>{location.hash='#/goal/2';});
+ const movedOut=await openFresh('/#/goal/2');await movedOut.evaluate(()=>{location.hash='#/goal/4';});
+ await worker2.evaluate(data=>openGoal(data).catch(()=>{}),{url:'/#/goal/3/letter/11',rootId:'1',goalIds:['1','2','3']});
+ await movedIn.waitForURL(/#\/goal\/3\/letter\/11$/);assert.equal(new URL(movedOut.url()).hash,'#/goal/4','a tab now on another Root keeps its page');
+ assert.equal(fresh.pages().length,2,'no new tab');
  assert.deepEqual(errors,[]);
  console.log('notification tab web checks passed');
 } finally {
- await browser?.close();server.kill();await rm(root,{recursive:true,force:true});
+ await browser?.close();server.kill();await rm(root,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 }
