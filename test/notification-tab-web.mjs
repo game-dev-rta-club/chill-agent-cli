@@ -33,10 +33,17 @@ try {
  await notify({url:'/#/goal/2/letter/7',rootId:'1'});
  await exact.waitForURL(/#\/goal\/2\/letter\/7$/);
  assert.match(child.url(),/#\/goal\/3\/letter\/9$/,'the other tab of that Root keeps its page');
- // With no tab of the Root, no open tab is changed.
+ // With no tab of the Root, no Goal page is changed.
  await notify({url:'/#/goal/9',rootId:'9',goalIds:['9']});
  await new Promise(r=>setTimeout(r,300));
  assert.deepEqual([child.url(),other.url(),exact.url()].map(u=>new URL(u).hash),['#/goal/3/letter/9','#/goal/4','#/goal/2/letter/7']);
+ // A tab on the Goal list, which shows no Goal, is used instead of a new tab.
+ const list=await context.newPage();list.on('pageerror',e=>errors.push(e.message));await list.goto(url+'/#/goals');
+ await notify({url:'/#/goal/4/letter/5',rootId:'4',goalIds:['4']});
+ await other.waitForURL(/#\/goal\/4\/letter\/5$/);assert.equal(new URL(list.url()).hash,'#/goals','a tab of the Root still comes first');
+ const pages=context.pages().length;
+ await notify({url:'/#/goal/9/letter/6',rootId:'9',goalIds:['9']});
+ await list.waitForURL(/#\/goal\/9\/letter\/6$/);assert.equal(context.pages().length,pages,'no new tab');
  assert.deepEqual(errors,[]);
  console.log('notification tab web checks passed');
 } finally {

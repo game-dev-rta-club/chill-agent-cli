@@ -51,8 +51,8 @@ under Replies in the Notification menu until you open its Goal or press the chec
 **Mark all
 read**; see [Web navigation](../workspace/web-navigation.md). Opening a notification shows that reply in its Conversation,
 in a tab already open on the same Root: one showing that Goal, else the one used
-last, found by its address. With no such tab it opens a new one, so a tab of another
-Root keeps its page. A tab opened before an update comes forward but stays on its
+last, found by its address; else in a tab showing no Goal, such as the Goal list.
+With no such tab it opens a new one, so a tab of another Root keeps its page. A tab opened before an update comes forward but stays on its
 page until it is reloaded. A device set
 up before these switches keeps what it was sent: every reply turns both counts on,
 Letters only turns on Letters, and Notification stays On.
